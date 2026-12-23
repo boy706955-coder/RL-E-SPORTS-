@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RL E-SPORTS</title>
+<style>
+body{background:#080d1c;color:white;font-family:Arial;text-align:center;padding:25px}
+.box{background:#17213a;padding:25px;border-radius:18px;margin-top:60px}
+h1{color:#00e5ff}
+input,button{width:100%;padding:14px;margin:10px 0;box-sizing:border-box;border-radius:8px;border:0}
+button{background:#00d9ff;font-weight:bold}
+#otpBox{display:none}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>RL E-SPORTS</h1>
+<h3>Mobile OTP Login</h3>
+<input id="phone" placeholder="+91 Mobile Number" type="tel">
+<div id="recaptcha-container"></div>
+<button id="send">Send OTP</button>
+<div id="otpBox">
+<input id="otp" placeholder="Enter OTP" type="number">
+<button id="verify">Verify OTP</button>
+</div>
+<p id="msg"></p>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyARuzHCLKtvJd9jL45s1j2SAe0cCeMJWrE",
+  authDomain: "rl-e-sports.firebaseapp.com",
+  projectId: "rl-e-sports",
+  storageBucket: "rl-e-sports.firebasestorage.app",
+  messagingSenderId: "395746462412",
+  appId: "1:395746462412:web:23ace972a9e3482c14d069"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+let confirmationResult;
+
+const recaptcha = new RecaptchaVerifier(auth, "recaptcha-container", {size:"normal"});
+
+document.getElementById("send").onclick = async () => {
+ try {
+  const phone = document.getElementById("phone").value;
+  confirmationResult = await signInWithPhoneNumber(auth, phone, recaptcha);
+  document.getElementById("otpBox").style.display="block";
+  document.getElementById("msg").innerText="OTP sent successfully!";
+ } catch(e) {
+  document.getElementById("msg").innerText=e.message;
+ }
+};
+
+document.getElementById("verify").onclick = async () => {
+ try {
+  await confirmationResult.confirm(document.getElementById("otp").value);
+  document.getElementById("msg").innerText="Login Successful!";
+ } catch(e) {
+  document.getElementById("msg").innerText="Invalid OTP";
+ }
+};
+</script>
+</body>
+</html>
